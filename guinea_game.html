@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Save Kuzea and his family!</title>
+
+<style>
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+body {
+  background: linear-gradient(to bottom, #ff9ac1, #8e44ad);
+  text-align: center;
+}
+
+/* START SCREEN */
+#startScreen {
+  position: absolute;
+  width: 100%;
+  top: 30%;
+}
+
+#startBtn {
+  padding: 20px 50px;
+  font-size: 1.6em;
+  border-radius: 30px;
+  border: none;
+  background: white;
+  color: #ff4e8b;
+  cursor: pointer;
+}
+
+/* GAME UI */
+#score {
+  position: fixed;
+  top: 20px;
+  width: 100%;
+  font-size: 2.5em;
+  display: none;
+}
+
+#basket {
+  position: absolute;
+  bottom: 30px;
+  font-size: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  transition: filter 0.2s;
+}
+
+.glow {
+  filter: drop-shadow(0 0 20px white)
+          drop-shadow(0 0 30px pink);
+}
+
+.falling {
+  position: absolute;
+  font-size: 60px;
+}
+
+.pig {
+  animation: pigSparkle 0.8s infinite alternate;
+  filter: drop-shadow(0 0 15px white)
+          drop-shadow(0 0 25px pink);
+}
+
+@keyframes pigSparkle {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+
+.confetti {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  opacity: 0.9;
+  border-radius: 50%;
+}
+
+#nextGameBtn {
+  margin-top: 30px;
+  padding: 15px 40px;
+  font-size: 1.5em;
+  border-radius: 25px;
+  border: none;
+  background: white;
+  color: #ff4e8b;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+  <h1 style="font-size:3em">Save Kuzea and his family! 🐹💕</h1>
+  <p style="font-size:1.5em">Catch ONLY the guinea pigs!</p>
+  <button id="startBtn">Start Game</button>
+</div>
+
+<div id="score">Saved: 0 / 15 🐹</div>
+<div id="basket">🧺</div>
+
+<script>
+const startBtn = document.getElementById("startBtn");
+const startScreen = document.getElementById("startScreen");
+const basket = document.getElementById("basket");
+const scoreText = document.getElementById("score");
+
+let saved = 0;
+const totalPigs = 15;
+const emojis = ["🍓","⭐","🌸","🍪","🧸","✨","🍬","🌼"];
+
+/* MOVE BASKET */
+document.addEventListener("mousemove", e => {
+  basket.style.left = e.clientX + "px";
+});
+
+/* START GAME */
+startBtn.onclick = () => {
+  startScreen.style.display = "none";
+  basket.style.display = "block";
+  scoreText.style.display = "block";
+  spawnLoop();
+};
+
+/* SPAWN LOOP */
+function spawnLoop() {
+  const interval = setInterval(() => {
+    if (saved >= totalPigs) {
+      clearInterval(interval);
+      winGame();
+      return;
+    }
+    spawnItem();
+  }, 700);
+}
+
+/* SPAWN ITEM */
+function spawnItem() {
+  const item = document.createElement("div");
+  item.className = "falling";
+
+  const isPig = Math.random() < 0.3;
+
+  if (isPig) {
+    item.innerHTML = "🐹";
+    item.dataset.pig = "true";
+    item.classList.add("pig");
+  } else {
+    item.innerHTML = emojis[Math.floor(Math.random()*emojis.length)];
+  }
+
+  item.style.left = Math.random()*(window.innerWidth-60)+"px";
+  item.style.top = "-70px";
+
+  document.body.appendChild(item);
+
+  let y = -70;
+  const speed = 4 + Math.random()*3;
+
+  const fall = setInterval(()=>{
+    y += speed;
+    item.style.top = y+"px";
+
+    const basketRect = basket.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+
+    if (
+      itemRect.bottom >= basketRect.top &&
+      itemRect.left < basketRect.right &&
+      itemRect.right > basketRect.left
+    ) {
+      if (item.dataset.pig === "true") {
+        saved++;
+        scoreText.innerHTML = `Saved: ${saved} / ${totalPigs} 🐹`;
+        basket.classList.add("glow");
+        setTimeout(()=>basket.classList.remove("glow"),200);
+      }
+      item.remove();
+      clearInterval(fall);
+    }
+
+    if (y > window.innerHeight) {
+      item.remove();
+      clearInterval(fall);
+    }
+
+  },20);
+}
+
+/* WIN SCREEN */
+function winGame() {
+  document.body.innerHTML = `
+    <div style="margin-top:25vh">
+      <h1 style="font-size:4em">🎉 Congratulations Hunnn!!! 🎉</h1>
+      <h2 style="font-size:2em">You saved Kuzea and his family! 🐹💕</h2>
+      <button id="nextGameBtn">Next Game</button>
+    </div>
+  `;
+
+  document.getElementById("nextGameBtn").onclick = () => {
+    window.location.href = "quiz.html";
+  };
+}
+
+</script>
+</body>
+</html>
+

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(to bottom, #ff9ac1, #8e44ad);
+  font-family: Arial, sans-serif;
+  color: white;
+  overflow: hidden;
+  position: relative;
+  transition: opacity 1s ease;
+}
+
+/* ================= HEART START SCREEN ================= */
+
+#loveScreen {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #ff9ac1, #8e44ad);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+#heartBox {
+  position: relative;
+  width: 340px;
+  height: 300px;
+  background: #ff4e8b;
+  transform: rotate(-45deg);
+  box-shadow: 0 0 50px rgba(255,255,255,0.7);
+  animation: heartbeat 1.2s infinite ease-in-out;
+  z-index: 1;
+}
+
+/* HEART CIRCLES (SEND THEM BEHIND TEXT) */
+#heartBox::before,
+#heartBox::after {
+  content: "";
+  position: absolute;
+  width: 340px;
+  height: 300px;
+  background: #ff4e8b;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+#heartBox::before { top: -170px; }
+#heartBox::after { left: 170px; }
+
+@keyframes heartbeat {
+  0%   { transform: rotate(-45deg) scale(1); }
+  25%  { transform: rotate(-45deg) scale(1.08); }
+  50%  { transform: rotate(-45deg) scale(1.15); }
+  75%  { transform: rotate(-45deg) scale(1.08); }
+  100% { transform: rotate(-45deg) scale(1); }
+}
+
+.heartContent {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: rotate(45deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  z-index: 2; /* TEXT ABOVE HEART */
+}
+
+.loveButtons button {
+  margin: 8px;
+  padding: 14px 28px;
+  font-size: 1.3em;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  background: white;
+  color: #ff4e8b;
+  font-weight: bold;
+  transition: transform 0.2s;
+}
+
+.loveButtons button:hover {
+  transform: scale(1.1);
+}
+
+/* ================= ORIGINAL STYLES ================= */
+
+#message {
+  font-size: 2em;
+  position: absolute;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+}
+
+#runButton {
+  display: none;
+  padding: 25px 50px;
+  font-size: 1.6em;
+  border: none;
+  border-radius: 40px;
+  background: white;
+  color: #ff4e8b;
+  cursor: pointer;
+  position: absolute;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ❤️ LOVE SCREEN -->
+<div id="loveScreen">
+  <div id="heartBox">
+    <div class="heartContent">
+      <h1>Do you love me? ❤️</h1>
+      <div class="loveButtons">
+        <button class="yesBtn">Yes 💕</button>
+        <button class="yesBtn">Yes ❤️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="message"></div>
+<button id="runButton">Click Me💕</button>
+
+<script>
+
+/* LOVE SCREEN */
+const loveScreen = document.getElementById("loveScreen");
+const yesButtons = document.querySelectorAll(".yesBtn");
+
+yesButtons.forEach(btn => {
+  btn.onclick = () => {
+    loveScreen.style.display = "none";
+    showMessage();
+  };
+});
+
+/* INTRO MESSAGES */
+
+const messages = [
+  "Soooo since you love meee ❤️",
+  "I made something special just for you...😁",
+  "Because you truly deserve it...😘",
+  "For makeing my life brighter every single day ☀️",
+  "Your smile is my favorite thing in this world!",
+  "And I wouldn't trade what we have for anything!",
+  "Nowww... let’s have some fun 😉"
+];
+
+let index = 0;
+const messageDiv = document.getElementById("message");
+
+function showMessage() {
+
+  if (index < messages.length) {
+
+    messageDiv.style.opacity = 0;
+
+    setTimeout(() => {
+      messageDiv.innerHTML = messages[index];
+      messageDiv.style.opacity = 1;
+      index++;
+    }, 1000);
+
+    setTimeout(showMessage, 3800);
+
+  } else {
+
+    setTimeout(() => {
+      messageDiv.style.opacity = 0;
+
+      setTimeout(() => {
+        messageDiv.innerHTML = "";
+        document.getElementById("runButton").style.display = "block";
+      }, 1000);
+
+    }, 2000);
+  }
+}
+
+/* RUNNING BUTTON */
+
+const button = document.getElementById("runButton");
+
+let attempts = 0;
+const maxAttempts = 12;
+
+const teasingMessages = [
+  "Hehe I can run 😏",
+  "Lalala catch me 😘",
+  "I'm the Flash! ⚡",
+  "You need to try harder 💕",
+  "Ooop almosttt 😆",
+  "Nee I'm jokingg 😁",
+  "Keep chasingg 🏃‍",
+  "Too slow againn 😝",
+  "Oh shit that was close 😨",
+  "Phew I'm tired 🥱",
+  "I promise that's last ☝️",
+  "Oki oki there you go 🙄"
+];
+
+button.addEventListener("mouseover", () => {
+
+  if (attempts < maxAttempts) {
+
+    const x = Math.random() * (window.innerWidth - button.offsetWidth);
+    const y = Math.random() * (window.innerHeight - button.offsetHeight);
+
+    button.style.left = x + "px";
+    button.style.top = y + "px";
+
+    button.innerHTML = teasingMessages[attempts];
+    attempts++;
+  }
+});
+
+button.addEventListener("click", () => {
+  if (attempts >= maxAttempts) transitionToGame();
+});
+
+function transitionToGame() {
+
+  button.style.display = "none";
+
+  messageDiv.innerHTML =
+    "haha i won't tease you anymore 😌<br><br>let's try another game 💕";
+
+  messageDiv.style.opacity = 1;
+
+  setTimeout(() => {
+    document.body.style.opacity = 0;
+  }, 2500);
+
+  setTimeout(() => {
+    window.location.href = "guinea_game.html";
+  }, 3500);
+}
+
+</script>
+</body>
+</html>
+

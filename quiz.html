@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>A Little Quiz For You 💖</title>
+
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to bottom, #ff9ac1, #8e44ad);
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: white;
+  overflow: hidden;
+}
+
+/* Floating hearts */
+.heart {
+  position: absolute;
+  color: red;
+  font-size: 20px;
+  animation: float 6s linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(100vh); opacity:1; }
+  100% { transform: translateY(-10vh); opacity:0; }
+}
+
+/* Quiz container */
+#quizWrapper {
+  width: 650px;
+  max-height: 75vh;
+  overflow-y: auto;
+  background: rgba(255,255,255,0.15);
+  padding: 25px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 25px rgba(0,0,0,0.2);
+  text-align: center;
+  transition: opacity 1.5s ease;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 10px;
+  border-radius: 25px;
+  border: none;
+  background: white;
+  color: #8e44ad;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.option.selected {
+  background: #8e44ad;
+  color: white;
+}
+
+#submitBtn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  border-radius: 25px;
+  border: none;
+  background: #ff4e8b;
+  color: white;
+  font-size: 1.1em;
+  cursor: pointer;
+}
+
+/* Final Universe */
+#finalScreen {
+  position: fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  background:black;
+  opacity:0;
+  transition:opacity 2s ease;
+  z-index:10;
+}
+
+@keyframes pulse {
+  0% { opacity:0.3; }
+  50% { opacity:1; }
+  100% { opacity:0.3; }
+}
+
+.smooth-line {
+  opacity:0;
+  transform:translateY(20px);
+  transition:opacity 2s ease, transform 2s ease;
+}
+</style>
+</head>
+
+<body>
+
+<div id="quizWrapper">
+  <h1>A Little Quiz For You 💘</h1>
+  <div id="quizContainer"></div>
+  <button id="submitBtn">Submit Answers 💖</button>
+</div>
+
+<div id="finalScreen"></div>
+
+<script>
+
+/* Floating hearts */
+function createHeart(){
+  const heart=document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML="❤️";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.animationDuration=(Math.random()*3+3)+"s";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),6000);
+}
+setInterval(createHeart,400);
+
+/* Questions */
+const questions=[
+{q:"I show love most by:",a:["Saying it","Doing things","The way I treat you"]},
+{q:"Our relationship is most like a:",a:["Romantic movie","Dramatic comics","Adventure series"]},
+{q:"The best gift:",a:["Something handmade","Something meaningful","Something luxurious"]},
+{q:"If we were a cartoon couple, we’d be:",a:["Romeo and Juliet","Mickey and Minnie Mouse","Shrek and Fiona"]},
+{q:"On a lazy Sunday we will:",a:["Sleep","Watch movies","Go out"]},
+{q:"Who is more dramatic?",a:["Me","You","Both of us"]},
+{q:"Who is more surcastic?",a:["Me","You","Both"]},
+{q:"Your dream vacation is:",a:["Beach resort","European city","Mountain cabin"]},
+{q:"In 10 years, we’ll be:",a:["Traveling the world","Focused on family life","Building something big together"]},
+{q:"Our biggest strength is:",a:["Communication","Loyalty","Humor"]},
+{q:"If we won the lottery, we’d:",a:["Buy a dream home","Travel everywhere","Invest into something"]},
+{q:"The one thing that makes our love special is:",a:["Our deep talks","Our laughter","The way we support and trust each other"]}
+];
+
+const container=document.getElementById("quizContainer");
+
+/* Build quiz */
+questions.forEach(item=>{
+  const div=document.createElement("div");
+  div.innerHTML="<h3>"+item.q+"</h3>";
+
+  item.a.forEach(opt=>{
+    const btn=document.createElement("button");
+    btn.className="option";
+    btn.innerText=opt;
+    btn.onclick=()=>{
+      div.querySelectorAll(".option").forEach(b=>b.classList.remove("selected"));
+      btn.classList.add("selected");
+    };
+    div.appendChild(btn);
+  });
+
+  container.appendChild(div);
+});
+
+/* Submit */
+document.getElementById("submitBtn").onclick=function(){
+
+  if(document.querySelectorAll(".option.selected").length!==questions.length){
+    alert("Answer all questions first ❤️");
+    return;
+  }
+
+  const wrapper=document.getElementById("quizWrapper");
+  wrapper.style.opacity="0";
+
+  setTimeout(()=>{
+    wrapper.style.display="none";
+    showCompatibilityScreen();
+  },1500);
+};
+
+/* Compatibility Screen */
+function showCompatibilityScreen(){
+
+  const screen=document.createElement("div");
+
+  screen.style.position="fixed";
+  screen.style.top="0";
+  screen.style.left="0";
+  screen.style.width="100%";
+  screen.style.height="100%";
+  screen.style.display="flex";
+  screen.style.flexDirection="column";
+  screen.style.justifyContent="center";
+  screen.style.alignItems="center";
+  screen.style.background="linear-gradient(to bottom,#ff9ac1,#8e44ad)";
+  screen.style.opacity="0";
+  screen.style.transition="opacity 2s ease";
+  screen.style.zIndex="5";
+
+  screen.innerHTML=`
+    <div id="percent" style="font-size:5em;font-weight:bold;text-shadow:0 0 25px rgba(255,255,255,0.6);">0%</div>
+    <div style="margin-top:25px;font-size:1.6em;">Same answers as me, I think we really are mean to be 💖</div>
+  `;
+
+  document.body.appendChild(screen);
+  setTimeout(()=>screen.style.opacity="1",50);
+
+  let current=0;
+  const percentDisplay=document.getElementById("percent");
+
+  const interval=setInterval(()=>{
+    if(current>=100){
+      clearInterval(interval);
+
+      const nextBtn=document.createElement("button");
+      nextBtn.innerText="Next 💫";
+      nextBtn.style.marginTop="50px";
+      nextBtn.style.padding="12px 30px";
+      nextBtn.style.borderRadius="30px";
+      nextBtn.style.border="none";
+      nextBtn.style.background="white";
+      nextBtn.style.color="#8e44ad";
+      nextBtn.style.fontWeight="bold";
+      nextBtn.style.cursor="pointer";
+nextBtn.onclick=()=>{
+  screen.style.opacity="0";
+
+  setTimeout(()=>{
+    screen.remove();
+    showFinalScreen();
+  },1500);
+};
+
+      screen.appendChild(nextBtn);
+
+    }else{
+      current++;
+      percentDisplay.innerText=current+"%";
+    }
+  },20);
+}
+
+/* Final Universe */
+function showFinalScreen(){
+  const final=document.getElementById("finalScreen");
+  final.style.display="flex";
+  setTimeout(()=>final.style.opacity="1",50);
+
+  final.innerHTML=`
+    <div id="starField" style="position:absolute;width:100%;height:100%;top:0;left:0;"></div>
+    <div id="messageContainer" style="position:relative;z-index:2;max-width:900px;padding:40px;font-size:1.6em;line-height:2.2em;text-align:center;"></div>
+  `;
+
+  createStars();
+  startTextSequence();
+}
+
+function createStars(){
+  const starField=document.getElementById("starField");
+  for(let i=0;i<150;i++){
+    const star=document.createElement("div");
+    star.style.position="absolute";
+    star.style.width="2px";
+    star.style.height="2px";
+    star.style.background="white";
+    star.style.left=Math.random()*100+"%";
+    star.style.top=Math.random()*100+"%";
+    star.style.animation="pulse 3s infinite";
+    starField.appendChild(star);
+  }
+}
+/* Valentine Message (slower & cinematic) */
+function showValentineMessage(container, callback){
+
+const message = `Loving you is the easiest and best thing that’s ever happened to me. You make my world brighter just by being in it. Your smile melts my heart, your voice calms me, and your love gives me strength every single day.
+
+I’m so grateful for you, for your kindness, your warmth, and the way you make even ordinary moments feel special. Being with you feels like home, like peace, like happiness all at once.
+
+Today is about love, but I want you to know I choose you every day, and I always will.
+
+I love you more than words can ever explain.
+
+Happy Valentine’s Day, my beautiful princess ❤️`;
+
+const div = document.createElement("div");
+div.style.marginTop = "60px";
+div.style.whiteSpace = "pre-wrap";
+div.style.lineHeight = "2.2em";
+container.appendChild(div);
+
+const words = message.split(" ");
+let i = 0;
+
+function nextWord(){
+  if(i < words.length){
+    const span = document.createElement("span");
+    span.innerText = words[i] + " ";
+    span.style.opacity = "0";
+    span.style.transform = "translateY(10px)";
+    span.style.transition = "opacity 1.5s ease, transform 1.5s ease";
+    div.appendChild(span);
+
+    setTimeout(()=>{
+      span.style.opacity = "1";
+      span.style.transform = "translateY(0)";
+    }, 50);
+
+    i++;
+    setTimeout(nextWord, 300); // slower romantic pacing
+  } else {
+    if(callback) callback();
+  }
+}
+
+nextWord();
+}
+
+/* Universe Text Sequence */
+function startTextSequence(){
+
+const lines=[
+"Out of 7 continents...",
+"195 countries...",
+"8 billion people...",
+"In 12 possible months...",
+"52 weeks...",
+"365 days...",
+"With 112 million different people playing Roblox everyday...",
+"With millions of different games...",
+"Somehow I still found you...",
+"And I’d find you again...",
+"In every lifetime."
+];
+
+const container=document.getElementById("messageContainer");
+let index=0;
+
+function showNextLine(){
+ if(index < lines.length){
+   const line=document.createElement("div");
+   line.classList.add("smooth-line");
+   line.style.marginBottom="20px";
+   line.innerText=lines[index];
+   container.appendChild(line);
+
+   setTimeout(()=>{
+     line.style.opacity="1";
+     line.style.transform="translateY(0)";
+   },50);
+
+   index++;
+   setTimeout(showNextLine,2200);
+ } else {
+
+   // Fade out universe lines
+   const existingLines = container.querySelectorAll(".smooth-line");
+
+   existingLines.forEach(line=>{
+     line.style.transition="opacity 1.5s ease, transform 1.5s ease";
+     line.style.opacity="0";
+     line.style.transform="translateY(-20px)";
+   });
+
+   // After fade, clear and show Valentine message
+   setTimeout(()=>{
+     container.innerHTML="";
+     showValentineMessage(container, showDate);
+   },1800);
+ }
+}
+
+function showDate(){
+ const container=document.getElementById("messageContainer");
+
+ const date=document.createElement("div");
+ date.classList.add("smooth-line");
+ date.style.marginTop="60px";
+ date.style.fontSize="2.2em";
+ date.style.color="#ff4e8b";
+ date.style.cursor="pointer";
+ date.innerText="One last thing";
+
+ container.appendChild(date);
+
+ setTimeout(()=>{
+   date.style.opacity="1";
+   date.style.transform="translateY(0)";
+ },50);
+
+ date.onclick=()=> revealFinal(container);
+}
+
+showNextLine();
+}
+
+/* Final Reveal */
+function revealFinal(container){
+
+container.style.opacity="0";
+
+setTimeout(()=>{
+  container.innerHTML="";
+
+  const final=document.createElement("div");
+  final.style.fontSize="3em";
+  final.style.fontWeight="bold";
+  final.style.textShadow="0 0 30px white, 0 0 80px #ff4e8b";
+  final.style.opacity="0";
+  final.style.transition="opacity 2s ease, transform 2s ease";
+  final.style.transform="scale(0.8)";
+  final.style.display="flex";
+  final.style.flexDirection="column";
+  final.style.gap="30px";
+  final.style.justifyContent="center";
+  final.style.alignItems="center";
+
+  final.innerHTML=`
+    <div>❤️You are my favorite❤️ person in the entire universe.</div>
+  `;
+
+  container.appendChild(final);
+
+  container.style.opacity="1";
+
+  setTimeout(()=>{
+    final.style.opacity="1";
+    final.style.transform="scale(1)";
+  },200);
+
+},1500);
+}
+
+</script>
+</body>
+</html>
